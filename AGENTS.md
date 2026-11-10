@@ -30,3 +30,8 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 - Usa l’italiano per ogni testo dell’app visibile o pronunciato all’utente, anche nella landing, nella dashboard, nell’area amministrativa e nelle anteprime.
 - Localizza navigazione, metadati, etichette di accessibilità, notifiche, conferme, validazione, schermate di errore e contenuti offline. Usa `lang="it"` nel documento e `it-IT` per la formattazione di date, orari e numeri e per la sintesi vocale.
 - Gestisci i comandi vocali e scritti in italiano e rispondi in italiano. Conserva come inseriti nomi propri, titoli degli appuntamenti e altri contenuti utente. Presenta gli errori dei servizi esterni con messaggi applicativi in italiano.
+
+## Interfaccia dimostrativa
+
+- Le schermate `/demo` usano dati inventati in memoria, distinti per profilo. Ruoli, consumi, inviti, collegamenti e voce sono simulati. Mantieni il codice e i dati dimostrativi separati dai futuri percorsi autenticati.
+- Il service worker usa la rete per le navigazioni e conserva solo `/offline.html`. Le route di autenticazione e API sono escluse. Imposta `private, no-store` per le future risposte private anche a livello HTTP.

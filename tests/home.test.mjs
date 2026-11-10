@@ -5,53 +5,99 @@ import test from "node:test";
 
 const require = createRequire(import.meta.url);
 
-test("la build serve la pagina iniziale e la pagina 404 in italiano", async (context) => {
-  const server = spawn(process.execPath, [
-    require.resolve("next/dist/bin/next"),
-    "start",
-    "--hostname",
-    "127.0.0.1",
-    "--port",
-    "0",
-  ]);
-  context.after(() => server.kill());
+test("la build serve le schermate italiane, il manifest e la pagina 404", async (context) => {
+	const server = spawn(process.execPath, [
+		require.resolve("next/dist/bin/next"),
+		"start",
+		"--hostname",
+		"127.0.0.1",
+		"--port",
+		"0",
+	]);
+	context.after(() => server.kill());
 
-  const url = await new Promise((resolve, reject) => {
-    let output = "";
-    const timer = setTimeout(() => {
-      reject(new Error(`Il server non si è avviato.\n${output}`));
-    }, 15_000);
+	const url = await new Promise((resolve, reject) => {
+		let output = "";
+		const timer = setTimeout(() => {
+			reject(new Error(`Il server non si è avviato.\n${output}`));
+		}, 15_000);
 
-    server.once("error", reject);
-    server.once("exit", (code) => {
-      clearTimeout(timer);
-      reject(new Error(`Next.js è terminato con codice ${code}.\n${output}`));
-    });
-    server.stderr.on("data", (chunk) => { output += chunk; });
-    server.stdout.on("data", (chunk) => {
-      output += chunk;
-      const address = output.match(/http:\/\/127\.0\.0\.1:\d+/)?.[0];
-      if (address && output.includes("Ready")) {
-        clearTimeout(timer);
-        resolve(address);
-      }
-    });
-  });
+		server.once("error", reject);
+		server.once("exit", (code) => {
+			clearTimeout(timer);
+			reject(new Error(`Next.js è terminato con codice ${code}.\n${output}`));
+		});
+		server.stderr.on("data", (chunk) => {
+			output += chunk;
+		});
+		server.stdout.on("data", (chunk) => {
+			output += chunk;
+			const address = output.match(/http:\/\/127\.0\.0\.1:\d+/)?.[0];
+			if (address && output.includes("Ready")) {
+				clearTimeout(timer);
+				resolve(address);
+			}
+		});
+	});
 
-  const response = await fetch(url, { signal: AbortSignal.timeout(5_000) });
-  assert.equal(response.status, 200);
-  const html = await response.text();
-  assert.match(html, /<html lang="it">/);
-  assert.match(html, /<title>Agenda AI<\/title>/);
-  assert.match(html, /<h1[^>]*>La tua agenda, organizzata con la voce\.<\/h1>/);
+	const response = await fetch(url, { signal: AbortSignal.timeout(5_000) });
+	assert.equal(response.status, 200);
+	const html = await response.text();
+	assert.match(html, /<html lang="it">/);
+	assert.match(html, /<title>Agenda AI<\/title>/);
+	assert.match(
+		html,
+		/<h1[^>]*>La tua agenda,\s*<span>organizzata con la voce\.<\/span><\/h1>/,
+	);
 
-  const missing = await fetch(new URL("/pagina-inesistente", url), {
-    signal: AbortSignal.timeout(5_000),
-  });
-  assert.equal(missing.status, 404);
-  const missingHtml = await missing.text();
-  assert.match(missingHtml, /<html lang="it">/);
-  assert.match(missingHtml, /<title>Pagina non trovata \| Agenda AI<\/title>/);
-  assert.match(missingHtml, /<h1[^>]*>Pagina non trovata<\/h1>/);
-  assert.match(missingHtml, /<a[^>]*href="\/"[^>]*>Torna alla pagina iniziale<\/a>/);
+	const missing = await fetch(new URL("/pagina-inesistente", url), {
+		signal: AbortSignal.timeout(5_000),
+	});
+	assert.equal(missing.status, 404);
+	const missingHtml = await missing.text();
+	assert.match(missingHtml, /<html lang="it">/);
+	assert.match(missingHtml, /<title>Pagina non trovata \| Agenda AI<\/title>/);
+	assert.match(missingHtml, /<h1[^>]*>Pagina non trovata<\/h1>/);
+	assert.match(
+		missingHtml,
+		/<a[^>]*href="\/"[^>]*>Torna alla pagina iniziale<\/a>/,
+	);
+
+	const screens = [
+		["/demo", "Ciao, Elia."],
+		["/demo/calendario", "Calendario"],
+		["/demo/assistente", "Assistente"],
+		["/demo/impostazioni", "Impostazioni"],
+		["/demo/amministrazione", "Amministrazione"],
+		["/privacy", "Informativa privacy"],
+		["/termini", "Termini di utilizzo"],
+	];
+	for (const [route, heading] of screens) {
+		const page = await fetch(new URL(route, url), {
+			signal: AbortSignal.timeout(5_000),
+		});
+		assert.equal(page.status, 200, route);
+		assert.ok((await page.text()).includes(`>${heading}</h1>`), route);
+	}
+
+	const manifestResponse = await fetch(new URL("/manifest.webmanifest", url));
+	assert.equal(manifestResponse.status, 200);
+	const manifest = await manifestResponse.json();
+	assert.equal(manifest.lang, "it");
+	assert.equal(manifest.start_url, "/demo");
+	assert.equal(manifest.display, "standalone");
+	for (const icon of manifest.icons) {
+		const response = await fetch(new URL(icon.src, url));
+		assert.equal(response.status, 200);
+		assert.equal(response.headers.get("content-type"), "image/png");
+		const bytes = Buffer.from(await response.arrayBuffer());
+		const size = Number(icon.sizes.split("x")[0]);
+		assert.equal(bytes.readUInt32BE(16), size);
+		assert.equal(bytes.readUInt32BE(20), size);
+	}
+
+	const worker = await fetch(new URL("/sw.js", url));
+	assert.equal(worker.status, 200);
+	assert.match(worker.headers.get("cache-control"), /no-store/);
+	assert.equal(worker.headers.get("x-content-type-options"), "nosniff");
 });

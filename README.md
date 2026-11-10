@@ -1,6 +1,6 @@
 # Agenda AI
 
-Assistente vocale per Google Calendar. La Fase 1 contiene la base Next.js locale e la documentazione della Beta 0.1.
+Assistente vocale per Google Calendar. La Fase 2 include un’anteprima interattiva in italiano con profili, calendari, preferenze e consumi di esempio.
 
 ## Avvio locale
 
@@ -12,7 +12,17 @@ pnpm install --frozen-lockfile
 pnpm dev
 ```
 
-Apri [localhost:3000](http://localhost:3000). La base locale funziona senza credenziali.
+Apri [la pagina iniziale](http://localhost:3000/) o [il riepilogo demo](http://localhost:3000/demo). L’anteprima funziona senza credenziali.
+
+## Prova guidata
+
+1. Apri l’Assistente come Elia. Premi il microfono due volte per ottenere una trascrizione di esempio, oppure seleziona un comando scritto.
+2. Invia la richiesta delle 10:30, scegli un orario alternativo e conferma.
+3. Controlla l’evento nel Calendario. Passa al profilo Nora per vedere un’agenda separata.
+4. Come Elia, apri Amministrazione dal menu laterale o da Impostazioni su smartphone. Prova quota, invito fittizio, budget e sospensione.
+5. Apri Impostazioni per cambiare tema o vedere le opzioni di installazione della PWA.
+
+Il calendario di esempio è ancorato al 10 novembre 2026. Profili, appuntamenti, comandi e inviti sono in memoria e si azzerano ricaricando la scheda. Il browser conserva soltanto il tema e la pagina offline pubblica. L’anteprima simula la voce, Google Calendar, l’amministrazione e i costi. Autenticazione, autorizzazione reale e API esterne appartengono alle fasi successive.
 
 ## Verifiche
 
@@ -23,7 +33,7 @@ pnpm typecheck
 pnpm test
 ```
 
-Il test di avvio usa la build già compilata, avvia il server su una porta locale scelta dal sistema e controlla la risposta HTML.
+Il test HTTP avvia la build su una porta di loopback e controlla le schermate italiane, il manifest, le icone e gli header del service worker. Gli altri test verificano calendario, conflitti e comportamento offline simulato.
 
 ## Progetto
 

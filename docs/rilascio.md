@@ -29,6 +29,20 @@ Predisporre un sottodominio stabile del provider per la DEMO. Su GitHub usare `d
 
 Fonti ufficiali. [Protezione dei branch su GitHub](https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-protected-branches/about-protected-branches), [adattatore OpenNext](https://opennext.js.org/cloudflare), [Cloudflare e Next.js](https://developers.cloudflare.com/workers/framework-guides/web-apps/nextjs/), [termini Cloudflare](https://www.cloudflare.com/terms/), [regole Vercel](https://vercel.com/docs/limits/fair-use-guidelines), [Google OAuth Testing](https://developers.google.com/identity/protocols/oauth2/production-readiness/overview).
 
+### Risultati della verifica locale della Fase 2
+
+| Componente | Risultato |
+| --- | --- |
+| Next.js 16.4.6 | Build standard e build standalone riuscite. In una copia di prova su Windows, `nodeLinker: hoisted` ha evitato il blocco `EPERM` sui link simbolici durante il bundle OpenNext 1.20.16. Wrangler locale ha servito landing, demo, calendario, manifest e service worker. |
+| Supabase e OAuth Google | Nella route Next.js eseguita in `workerd` via Wrangler 4.160.0, `@supabase/ssr` 0.12.7 e `@supabase/supabase-js` 2.119.0 hanno eseguito una query REST simulata e generato l’URL di autorizzazione Google con challenge PKCE S256 e cookie del verificatore. I servizi e le risposte erano fittizi. |
+| Audio | La stessa route ha letto un upload multipart con WAV sintetici da 1 e 60 secondi, fino a 1.920.044 byte, e ha calcolato SHA-256. Il test non coinvolge microfono, analisi della durata o API di trascrizione. |
+
+Per `/sw.js`, Cloudflare serve il file come risorsa statica. `public/_headers` replica le direttive di cache e MIME configurate in Next.js. Il test locale con Wrangler ha verificato `Cache-Control: no-store` e `X-Content-Type-Options: nosniff`. Ripetere il controllo sulla DEMO HTTPS.
+
+Prima del primo deploy DEMO, ripetere il collaudo del bundle su Linux e verificare il flusso reale di callback e rinnovo OAuth con account di test. Misurare il consumo CPU nell’ambiente Workers Free, il cui limite è 10 ms per richiesta. Su Safari iPhone e Chrome Android rilevare i MIME effettivi con `MediaRecorder.isTypeSupported()` e verificare parsing, limiti di durata e invio al fornitore con clip di test.
+
+Fonti ufficiali. [Limiti Workers Free](https://developers.cloudflare.com/workers/platform/limits/), [runtime e API Workers](https://developers.cloudflare.com/workers/runtime-apis/), [header degli asset](https://developers.cloudflare.com/workers/static-assets/headers/), [Supabase Auth con Google](https://supabase.com/docs/guides/auth/social-sign-in/auth-google), [specifiche MediaRecorder](https://w3c.github.io/mediacapture-record/).
+
 ## Verifiche dopo un futuro rilascio
 
 - Aprire l'URL HTTPS e verificare manifest, service worker, installazione, schermate responsive e cache dei soli asset pubblici.
