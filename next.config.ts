@@ -2,8 +2,15 @@ import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
 	devIndicators: false,
+	logging: {
+		incomingRequests: { ignore: [/^\/auth(?:\/|$)/] },
+	},
 	async headers() {
 		return [
+			...["/agenda/:path*", "/auth/:path*", "/accedi"].map((source) => ({
+				source,
+				headers: [{ key: "Cache-Control", value: "private, no-store" }],
+			})),
 			{
 				source: "/sw.js",
 				headers: [

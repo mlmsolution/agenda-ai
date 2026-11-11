@@ -7,7 +7,7 @@ export default function manifest(): MetadataRoute.Manifest {
 		short_name: "Agenda AI",
 		description: "La tua agenda, organizzata con la voce.",
 		lang: "it",
-		start_url: "/demo",
+		start_url: "/agenda",
 		scope: "/",
 		display: "standalone",
 		background_color: "#0a0b12",

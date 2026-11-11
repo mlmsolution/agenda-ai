@@ -35,8 +35,11 @@ export default function Home() {
 				</nav>
 				<div className="header-actions">
 					<ThemeToggle />
+					<Link className="text-link" href="/accedi">
+						Accedi
+					</Link>
 					<Link className="button subtle header-demo" href="/demo">
-						Apri la demo <Icon name="diagonal" size={16} />
+						Demo <Icon name="diagonal" size={16} />
 					</Link>
 				</div>
 			</header>
@@ -157,8 +160,8 @@ export default function Home() {
 						<p className="eyebrow">BETA PRIVATA</p>
 						<h2>Esplora Agenda AI in anteprima.</h2>
 						<p>
-							Prova calendario, assistente e impostazioni con esempi. L’accesso
-							Google sarà disponibile nella beta su invito.
+							Prova calendario, assistente e impostazioni con esempi. Gli utenti
+							invitati possono accedere alla beta con il proprio account Google.
 						</p>
 					</div>
 					<Link className="button primary" href="/demo">

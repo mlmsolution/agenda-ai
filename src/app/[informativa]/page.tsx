@@ -22,30 +22,45 @@ export default async function InformationPage({
 				<Brand />
 			</header>
 			<main className="information panel">
-				<p className="eyebrow">ANTEPRIMA DIMOSTRATIVA</p>
+				<p className="eyebrow">BETA PRIVATA E DEMO PUBBLICA</p>
 				<h1>{privacy ? "Informativa privacy" : "Termini di utilizzo"}</h1>
 				{privacy ? (
 					<>
 						<p>
-							L’anteprima utilizza appuntamenti e profili inventati. I dati
+							La demo pubblica utilizza appuntamenti e profili inventati. I dati
 							inseriti nei moduli restano in memoria nella scheda fino al
 							ricaricamento. La scelta del tema è salvata sul dispositivo.
 						</p>
 						<p>
-							Il microfono è simulato. L’anteprima non accede al tuo account
-							Google, non registra audio e non invia i comandi a servizi di
-							intelligenza artificiale.
+							Nella demo il microfono è simulato. La demo non accede al tuo
+							account Google, non registra audio e non invia i comandi a servizi
+							di intelligenza artificiale.
+						</p>
+						<p>
+							La beta privata usa Google per identificare gli account invitati e
+							Supabase per gestire accessi, profili, preferenze e quote. Il
+							progetto Supabase è ospitato in Europa. La sessione usa cookie
+							necessari all’accesso. Il consenso al calendario sarà richiesto
+							separatamente.
+						</p>
+						<p>
+							Per richiedere la cancellazione del profilo e dei dati
+							applicativi, contatta il gestore attraverso il canale con cui hai
+							ricevuto l’invito. L’assistente OpenAI e il calendario reale
+							appartengono alle prossime fasi della beta.
 						</p>
 					</>
 				) : (
 					<>
 						<p>
-							Agenda AI è disponibile come anteprima dimostrativa. Conferme,
-							modifiche del calendario, inviti e consumi sono simulati.
+							Agenda AI comprende una demo pubblica e una beta privata in
+							sviluppo. Nella demo, appuntamenti, inviti e consumi sono
+							simulati. Nella beta, l’accesso è riservato agli account Google
+							autorizzati dal gestore.
 						</p>
 						<p>
-							Usa dati fittizi per provare i moduli. L’anteprima non attiva
-							acquisti o abbonamenti.
+							Usa dati fittizi per provare i moduli dimostrativi. La beta non
+							attiva acquisti o abbonamenti.
 						</p>
 					</>
 				)}

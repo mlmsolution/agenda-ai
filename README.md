@@ -1,6 +1,6 @@
 # Agenda AI
 
-Assistente vocale per Google Calendar. La Fase 2 include un’anteprima interattiva in italiano con profili, calendari, preferenze e consumi di esempio.
+Assistente vocale per Google Calendar. La beta privata usa Google e Supabase per l’accesso su invito. La demo pubblica mostra il calendario e l’assistente con dati inventati.
 
 ## Avvio locale
 
@@ -12,7 +12,7 @@ pnpm install --frozen-lockfile
 pnpm dev
 ```
 
-Apri [la pagina iniziale](http://localhost:3000/) o [il riepilogo demo](http://localhost:3000/demo). L’anteprima funziona senza credenziali.
+Apri [l’accesso alla beta](http://localhost:3000/accedi) con un account Google autorizzato oppure [il riepilogo demo](http://localhost:3000/demo).
 
 ## Prova guidata
 
@@ -22,7 +22,7 @@ Apri [la pagina iniziale](http://localhost:3000/) o [il riepilogo demo](http://l
 4. Come Elia, apri Amministrazione dal menu laterale o da Impostazioni su smartphone. Prova quota, invito fittizio, budget e sospensione.
 5. Apri Impostazioni per cambiare tema o vedere le opzioni di installazione della PWA.
 
-Il calendario di esempio è ancorato al 10 novembre 2026. Profili, appuntamenti, comandi e inviti sono in memoria e si azzerano ricaricando la scheda. Il browser conserva soltanto il tema e la pagina offline pubblica. L’anteprima simula la voce, Google Calendar, l’amministrazione e i costi. Autenticazione, autorizzazione reale e API esterne appartengono alle fasi successive.
+Il calendario di esempio è ancorato al 10 novembre 2026. Nella demo, profili, appuntamenti, comandi e inviti si azzerano ricaricando la scheda. Nella beta, Supabase conserva profilo, preferenze e quota personale. Il collegamento Calendar e l’assistente vocale reale appartengono alle fasi successive.
 
 ## Verifiche
 
@@ -33,10 +33,11 @@ pnpm typecheck
 pnpm test
 ```
 
-Il test HTTP avvia la build su una porta di loopback e controlla le schermate italiane, il manifest, le icone e gli header del service worker. Gli altri test verificano calendario, conflitti e comportamento offline simulato.
+I test HTTP usano la build locale e verificano route private, logout e risorse PWA. I test PostgreSQL applicano la migrazione con identità fittizie e verificano inviti, ruoli, isolamento e persistenza delle preferenze.
 
 ## Progetto
 
 - [Piano tecnico](docs/piano-tecnico.md)
+- [Database e accesso Google](docs/fase-3.md)
 - [Configurazione dei servizi e rilascio](docs/rilascio.md)
 - [Istruzioni operative](AGENTS.md)

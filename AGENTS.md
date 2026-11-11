@@ -34,4 +34,10 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 ## Interfaccia dimostrativa
 
 - Le schermate `/demo` usano dati inventati in memoria, distinti per profilo. Ruoli, consumi, inviti, collegamenti e voce sono simulati. Mantieni il codice e i dati dimostrativi separati dai futuri percorsi autenticati.
-- Il service worker usa la rete per le navigazioni e conserva solo `/offline.html`. Le route di autenticazione e API sono escluse. Imposta `private, no-store` per le future risposte private anche a livello HTTP.
+- Il service worker usa la rete per le navigazioni e conserva solo `/offline.html`. Escludi le route private, di autenticazione e API. Usa `private, no-store` sulle risposte private.
+
+## Accesso alla beta
+
+- Il progetto Supabase Free dedicato ad Agenda AI è l’ambiente DEMO. Usa migrazioni versionate, RLS sulle tabelle dei profili e lo schema `agenda_private` per inviti e configurazioni.
+- `/demo` è pubblica. `/agenda` verifica sul server la sessione e il profilo attivo. Il service worker esclude anche `/accedi` e `/agenda`. Le istruzioni per riprodurre l’ambiente sono in `docs/fase-3.md`.
+- Tieni separati il client Google di login e quello per Calendar. Configura gli indirizzi autorizzati solo nel database DEMO e nel pannello Google. Conserva le credenziali in `.env.local` ignorato da Git o nei pannelli dei servizi.
