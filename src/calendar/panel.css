@@ -1,0 +1,68 @@
+.real-calendar {
+	display: grid;
+	gap: 1rem;
+}
+.real-calendar label {
+	display: inline-flex;
+	align-items: center;
+	gap: 0.45rem;
+	flex-wrap: wrap;
+}
+.real-calendar input,
+.real-calendar select {
+	max-width: 100%;
+	padding: 0.5rem 0.65rem;
+	border: 1px solid var(--stroke);
+	border-radius: 0.55rem;
+	background: var(--surface);
+	color: inherit;
+	color-scheme: inherit;
+}
+.real-calendar-form,
+.real-calendar-form fieldset {
+	display: grid;
+	gap: 0.75rem;
+	min-width: 0;
+}
+.real-calendar-form {
+	padding-block: 1rem;
+}
+.real-calendar .button-pair {
+	flex-wrap: wrap;
+}
+.real-calendar .segmented button {
+	text-transform: capitalize;
+}
+.real-period,
+.real-month {
+	display: grid;
+	gap: 0.65rem;
+	min-width: 0;
+}
+.real-day {
+	min-width: 0;
+	padding: 0.6rem;
+	border: 1px solid var(--stroke);
+	border-radius: 0.6rem;
+	overflow-wrap: anywhere;
+}
+.real-day h3 {
+	margin-bottom: 0.4rem;
+	text-transform: capitalize;
+}
+.real-events {
+	display: grid;
+	gap: 0.55rem;
+}
+.real-events li {
+	display: grid;
+	gap: 0.2rem;
+}
+.real-events small {
+	color: var(--muted);
+}
+@media (min-width: 1100px) {
+	.real-month {
+		grid-template-columns: repeat(7, minmax(0, 1fr));
+	}
+}

@@ -3,13 +3,27 @@ import type { NextConfig } from "next";
 const nextConfig: NextConfig = {
 	devIndicators: false,
 	logging: {
-		incomingRequests: { ignore: [/^\/auth(?:\/|$)/] },
+		incomingRequests: {
+			ignore: [
+				/^\/auth(?:\/|$)/,
+				/^\/api\/(?:google\/calendar|agenda\/calendario)/,
+			],
+		},
 	},
 	async headers() {
 		return [
-			...["/agenda/:path*", "/auth/:path*", "/accedi"].map((source) => ({
+			...[
+				"/agenda/:path*",
+				"/auth/:path*",
+				"/accedi",
+				"/api/google/calendar/:path*",
+				"/api/agenda/calendario",
+			].map((source) => ({
 				source,
-				headers: [{ key: "Cache-Control", value: "private, no-store" }],
+				headers: [
+					{ key: "Cache-Control", value: "private, no-store" },
+					{ key: "Referrer-Policy", value: "same-origin" },
+				],
 			})),
 			{
 				source: "/sw.js",

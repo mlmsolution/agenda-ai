@@ -30,6 +30,10 @@ export default async function PrivateLayout({
 						<Icon name="home" />
 						Riepilogo
 					</Link>
+					<Link href="/agenda/calendario">
+						<Icon name="calendar" />
+						Calendario
+					</Link>
 					<Link href="/agenda/impostazioni">
 						<Icon name="settings" />
 						Impostazioni

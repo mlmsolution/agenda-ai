@@ -31,7 +31,7 @@ Il provider Google e l’hook Before User Created sono configurati. L’invito A
 7. Copiare Client ID e Client Secret direttamente nei campi del provider Google in Supabase. Le credenziali del provider di login sono conservate nel servizio Auth e non servono in `.env.local`.
 8. Il login richiede soltanto `openid email profile`. Accedere dalla pagina `http://localhost:3000/accedi`.
 
-Il consenso Calendar resta separato. Preparare in Google Cloud un secondo client web, con redirect `http://localhost:3000/api/google/calendar/callback`. Per la Fase 4 usare le variabili server `GOOGLE_CALENDAR_CLIENT_ID`, `GOOGLE_CALENDAR_CLIENT_SECRET` e `GOOGLE_TOKEN_ENCRYPTION_KEY`, senza inserirle in chat o nei sorgenti. Gli scope previsti sono `openid`, `calendar.calendarlist.readonly`, `calendar.events` e `calendar.events.freebusy`. La relativa connessione, il callback, la cifratura dei token persistiti e le chiamate Calendar appartengono alla Fase 4.
+Il consenso Calendar usa un secondo client web con redirect `http://localhost:3000/api/google/calendar/callback`. La [guida della Fase 4](fase-4.md) documenta configurazione, scope e cifratura dei token.
 
 ## Autorizzazioni e sessioni
 

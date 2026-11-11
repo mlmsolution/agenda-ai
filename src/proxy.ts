@@ -21,4 +21,10 @@ export async function proxy(request: NextRequest) {
 	return response;
 }
 
-export const config = { matcher: ["/agenda/:path*"] };
+export const config = {
+	matcher: [
+		"/agenda/:path*",
+		"/api/agenda/:path*",
+		"/api/google/calendar/:path*",
+	],
+};

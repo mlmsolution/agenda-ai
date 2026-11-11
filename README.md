@@ -22,7 +22,7 @@ Apri [l’accesso alla beta](http://localhost:3000/accedi) con un account Google
 4. Come Elia, apri Amministrazione dal menu laterale o da Impostazioni su smartphone. Prova quota, invito fittizio, budget e sospensione.
 5. Apri Impostazioni per cambiare tema o vedere le opzioni di installazione della PWA.
 
-Il calendario di esempio è ancorato al 10 novembre 2026. Nella demo, profili, appuntamenti, comandi e inviti si azzerano ricaricando la scheda. Nella beta, Supabase conserva profilo, preferenze e quota personale. Il collegamento Calendar e l’assistente vocale reale appartengono alle fasi successive.
+Il calendario di esempio è ancorato al 10 novembre 2026. Nella demo, profili, appuntamenti, comandi e inviti si azzerano ricaricando la scheda. Nella beta, Supabase conserva profilo, preferenze e quota personale. Google Calendar si collega dalle impostazioni con un consenso separato. La [guida della Fase 4](docs/fase-4.md) descrive la configurazione e l’API degli appuntamenti.
 
 ## Verifiche
 

@@ -1,6 +1,5 @@
-import Link from "next/link";
 import { requireAccount } from "@/auth/server";
-import { Icon } from "@/components/icon";
+import { CalendarPanel } from "@/calendar/panel";
 
 export default async function PersonalDashboard() {
 	const { profile, client } = await requireAccount();
@@ -23,19 +22,7 @@ export default async function PersonalDashboard() {
 				</div>
 			</div>
 			<div className="overview-grid">
-				<section className="panel settings-panel">
-					<span className="feature-icon">
-						<Icon name="calendar" />
-					</span>
-					<h2>La tua agenda</h2>
-					<p className="muted">
-						Google Calendar è scollegato. Il collegamento al calendario sarà
-						disponibile nella prossima fase della beta.
-					</p>
-					<Link href="/agenda/impostazioni" className="text-link">
-						Apri le impostazioni <Icon name="arrow" size={16} />
-					</Link>
-				</section>
+				<CalendarPanel summary />
 				<section className="panel settings-panel">
 					<p className="eyebrow">QUOTA PERSONALE</p>
 					<h2>{quota.data.monthly_commands} comandi al mese</h2>

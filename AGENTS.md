@@ -41,3 +41,8 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 - Il progetto Supabase Free dedicato ad Agenda AI è l’ambiente DEMO. Usa migrazioni versionate, RLS sulle tabelle dei profili e lo schema `agenda_private` per inviti e configurazioni.
 - `/demo` è pubblica. `/agenda` verifica sul server la sessione e il profilo attivo. Il service worker esclude anche `/accedi` e `/agenda`. Le istruzioni per riprodurre l’ambiente sono in `docs/fase-3.md`.
 - Tieni separati il client Google di login e quello per Calendar. Configura gli indirizzi autorizzati solo nel database DEMO e nel pannello Google. Conserva le credenziali in `.env.local` ignorato da Git o nei pannelli dei servizi.
+
+## Google Calendar
+
+- Le operazioni Calendar passano dal server, verificano il profilo attivo e usano l’autorizzazione Google dello stesso utente. Cifra i token lato server e applica RLS alle connessioni e alle richieste. Non persistere gli appuntamenti nell’app.
+- Le scritture richiedono conferma esplicita e le operazioni dell’app non inviano inviti. Mantieni i controlli di disponibilità nel backend e usa Europe/Rome come fuso dell’agenda. La procedura tecnica è in `docs/fase-4.md`.

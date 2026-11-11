@@ -40,14 +40,21 @@ export default async function InformationPage({
 							La beta privata usa Google per identificare gli account invitati e
 							Supabase per gestire accessi, profili, preferenze e quote. Il
 							progetto Supabase è ospitato in Europa. La sessione usa cookie
-							necessari all’accesso. Il consenso al calendario sarà richiesto
-							separatamente.
+							necessari all’accesso. Il consenso a Google Calendar è separato e
+							può essere revocato dalle impostazioni.
+						</p>
+						<p>
+							Dopo il collegamento, Agenda AI legge i calendari di tua proprietà
+							e usa gli appuntamenti per mostrare l’agenda e verificare gli
+							orari. Le modifiche confermate vengono inviate a Google Calendar.
+							I token sono cifrati in Supabase. Gli appuntamenti non vengono
+							salvati nel database applicativo o nella cache offline.
 						</p>
 						<p>
 							Per richiedere la cancellazione del profilo e dei dati
 							applicativi, contatta il gestore attraverso il canale con cui hai
-							ricevuto l’invito. L’assistente OpenAI e il calendario reale
-							appartengono alle prossime fasi della beta.
+							ricevuto l’invito. L’assistente OpenAI appartiene alle prossime
+							fasi della beta.
 						</p>
 					</>
 				) : (

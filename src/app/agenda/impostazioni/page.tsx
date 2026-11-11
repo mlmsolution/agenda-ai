@@ -1,10 +1,34 @@
 import { PreferencesForm } from "@/account/forms";
 import type { Preferences } from "@/account/preferences";
 import { requireAccount } from "@/auth/server";
+import { oauthPath, readConnection } from "@/calendar/google";
 import { InstallApp } from "@/components/pwa";
 
-export default async function PersonalSettings() {
-	const { client, profile } = await requireAccount();
+const calendarMessages: Record<string, string> = {
+	collegato: "Google Calendar è collegato.",
+	scollegato: "Il collegamento è stato revocato.",
+	annullato: "Il consenso è stato annullato o è scaduto. Riprova.",
+	"account-diverso":
+		"Seleziona lo stesso account Google che usi per accedere ad Agenda AI.",
+	"gia-collegato": "Google Calendar è già collegato.",
+	errore: "Operazione non riuscita. Verifica il collegamento e riprova.",
+};
+
+export default async function PersonalSettings({
+	searchParams,
+}: {
+	searchParams: Promise<{ calendario?: string }>;
+}) {
+	const owner = await requireAccount();
+	const { client, profile } = owner;
+	const { calendario } = await searchParams;
+	const calendarStatus =
+		calendario && Object.hasOwn(calendarMessages, calendario)
+			? calendarMessages[calendario]
+			: null;
+	const connection = await readConnection(owner)
+		.then((row) => Boolean(row))
+		.catch(() => null);
 	const preferences = await client
 		.from("preferences")
 		.select(
@@ -48,10 +72,29 @@ export default async function PersonalSettings() {
 					<section className="panel settings-panel">
 						<h2>Google Calendar</h2>
 						<p className="muted">
-							Il calendario richiederà un consenso separato dal login. Potrai
-							collegarlo nella prossima fase.
+							Il collegamento usa un consenso separato dall’accesso ad Agenda
+							AI.
 						</p>
-						<span className="badge">SCOLLEGATO</span>
+						{calendarStatus && <p role="status">{calendarStatus}</p>}
+						{connection === null ? (
+							<p role="alert">Stato del collegamento non disponibile.</p>
+						) : (
+							<form
+								method="post"
+								action={oauthPath + (connection ? "/scollega" : "/collega")}
+							>
+								<p>
+									<span className="badge">
+										{connection ? "COLLEGATO" : "SCOLLEGATO"}
+									</span>
+								</p>
+								<button className="button subtle small-button" type="submit">
+									{connection
+										? "Scollega Google Calendar"
+										: "Collega Google Calendar"}
+								</button>
+							</form>
+						)}
 					</section>
 					<InstallApp />
 				</div>

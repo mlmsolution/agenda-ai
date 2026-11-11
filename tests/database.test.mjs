@@ -43,6 +43,15 @@ test("migrazione PostgreSQL e autorizzazioni della beta", async (suite) => {
 	);
 
 	// Gli indirizzi e le identità seguenti sono esclusivamente fixture inventate.
+	await db.exec(
+		await readFile(
+			new URL(
+				"../supabase/migrations/20261111000100_calendar_connections.sql",
+				import.meta.url,
+			),
+			"utf8",
+		),
+	);
 	await db.exec(`
     insert into agenda_private.invites (email, role)
       values ('admin@example.com', 'ADMIN'), ('tester@example.com', 'USER');
@@ -296,6 +305,63 @@ test("migrazione PostgreSQL e autorizzazioni della beta", async (suite) => {
 					);
 					await assert.rejects(
 						() => db.exec("select public.agenda_claim_invite()"),
+						/permission denied/i,
+					);
+				},
+				"anon",
+			);
+		},
+	);
+
+	await suite.test(
+		"separa le connessioni cifrate e le richieste Calendar dei due utenti",
+		async () => {
+			const request = "00000000-0000-4000-8000-000000000100";
+			for (const user of [admin, member]) {
+				await asUser(user, async () => {
+					await db.query(
+						"insert into public.calendar_connections(user_id, credentials) values ($1, repeat('x', 64))",
+						[user],
+					);
+					await db.query(
+						"insert into public.calendar_requests values ($1, $2, repeat('a', 64))",
+						[user, request],
+					);
+					const connection = await db.query(
+						"select user_id from public.calendar_connections",
+					);
+					assert.deepEqual(connection.rows, [{ user_id: user }]);
+					assert.deepEqual(
+						(await db.query("select user_id from public.calendar_requests"))
+							.rows,
+						[{ user_id: user }],
+					);
+				});
+			}
+			await asUser(admin, async () => {
+				assert.deepEqual(
+					(
+						await db.query(
+							"delete from public.calendar_connections where user_id=$1 returning user_id",
+							[member],
+						)
+					).rows,
+					[],
+				);
+				await assert.rejects(
+					() =>
+						db.query(
+							"insert into public.calendar_requests values ($1, $2, repeat('a', 64))",
+							[member, "00000000-0000-4000-8000-000000000101"],
+						),
+					/row-level security/i,
+				);
+			});
+			await asUser(
+				null,
+				async () => {
+					await assert.rejects(
+						() => db.exec("select * from public.calendar_connections"),
 						/permission denied/i,
 					);
 				},
