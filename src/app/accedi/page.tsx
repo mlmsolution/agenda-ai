@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Brand } from "@/components/brand";
+import { directMode } from "@/auth/mode";
 import { Icon } from "@/components/icon";
 
 export const metadata: Metadata = {
@@ -43,7 +44,10 @@ export default async function Login({
 					</p>
 				)}
 				<div className="hero-actions">
-					<form action="/auth/google" method="post">
+					<form
+						action={directMode() ? "/auth/diretta" : "/auth/google"}
+						method="post"
+					>
 						<button className="button primary" type="submit">
 							Accedi con Google <Icon name="arrow" size={17} />
 						</button>

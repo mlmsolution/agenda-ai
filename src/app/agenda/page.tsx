@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { requireAccount } from "@/auth/server";
 import { CalendarPanel } from "@/calendar/panel";
 
@@ -25,11 +26,13 @@ export default async function PersonalDashboard() {
 				<CalendarPanel summary />
 				<section className="panel settings-panel">
 					<p className="eyebrow">QUOTA PERSONALE</p>
-					<h2>{quota.data.monthly_commands} comandi al mese</h2>
+					<h2>{Math.min(quota.data.monthly_commands, 100)} comandi al mese</h2>
 					<p className="muted">
-						La quota è configurata per il tuo account. L’assistente verrà
-						attivato nelle prossime fasi.
+						La quota comprende i comandi vocali e scritti dell’assistente.
 					</p>
+					<Link className="button primary" href="/agenda/assistente">
+						Apri l’assistente
+					</Link>
 				</section>
 			</div>
 		</>

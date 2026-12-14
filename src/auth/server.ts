@@ -3,9 +3,11 @@ import "server-only";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { cache } from "react";
+import { directMode } from "./mode";
 import { appOrigin, createAgendaClient, sessionCookie } from "./client";
 
 export async function serverClient(writable = false) {
+	if (directMode()) return null;
 	const jar = await cookies();
 	return createAgendaClient({
 		getAll: () => jar.getAll(),
@@ -57,7 +59,7 @@ export const account = cache(async () => {
 
 export async function requireAccount() {
 	const result = await account();
-	if (!result) redirect("/accedi");
+	if (!result) redirect(directMode() ? "/agenda-diretta" : "/accedi");
 	return result;
 }
 

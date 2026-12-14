@@ -1,4 +1,5 @@
 import "server-only";
+import { directPreferences } from "@/assistant/direct-preferences";
 
 import { createHash } from "node:crypto";
 import type { Preferences } from "@/account/preferences";
@@ -17,11 +18,11 @@ import {
 	type Span,
 	zone,
 } from "./contracts";
-import { CalendarError, googleCalendar, type Owner } from "./google";
+import { CalendarError, googleCalendar, type CalendarOwner } from "./google";
 
 type Google = Awaited<ReturnType<typeof googleCalendar>>;
 const fieldList =
-	"id,summary,start,end,recurringEventId,recurrence,etag,status,transparency,attendees(self,responseStatus),organizer(self),eventType,extendedProperties/private/agendaRequest";
+	"id,htmlLink,summary,start,end,recurringEventId,recurrence,etag,status,transparency,attendees(self,responseStatus),organizer(self),eventType,extendedProperties/private/agendaRequest";
 const encoded = (value: string) => encodeURIComponent(value);
 const eventPath = (calendar: string, event?: string) =>
 	"/calendars/" +
@@ -165,7 +166,10 @@ async function existing(google: Google, path: string) {
 	}
 }
 
-export async function calendarCommand(owner: Owner, command: CalendarCommand) {
+export async function calendarCommand(
+	owner: CalendarOwner,
+	command: CalendarCommand,
+) {
 	const google = await googleCalendar(owner);
 	const allowed = await calendars(google);
 	if (!allowed.some((item) => item.id === command.calendar))
@@ -203,7 +207,7 @@ export async function calendarCommand(owner: Owner, command: CalendarCommand) {
 }
 
 async function checked(
-	owner: Owner,
+	owner: CalendarOwner,
 	google: Google,
 	allowed: CalendarInfo[],
 	command: Extract<CalendarCommand, { conflicts: string[] }>,
@@ -217,13 +221,15 @@ async function checked(
 			403,
 			"Uno dei calendari usati per i conflitti non appartiene all’account collegato.",
 		);
-	const { data } = await owner.client
-		.from("preferences")
-		.select(
-			"work_start,work_end,work_days,appointment_minutes,buffer_minutes,lunch_break,spoken_confirmation",
-		)
-		.eq("user_id", owner.profile.id)
-		.single<Preferences>();
+	const { data } = owner.client
+		? await owner.client
+				.from("preferences")
+				.select(
+					"work_start,work_end,work_days,appointment_minutes,buffer_minutes,lunch_break,spoken_confirmation",
+				)
+				.eq("user_id", owner.profile.id)
+				.single<Preferences>()
+		: { data: directPreferences };
 	if (!data)
 		throw new CalendarError(
 			503,
@@ -241,12 +247,22 @@ async function checked(
 type WriteCommand = Extract<CalendarCommand, { confirmed: true }>;
 
 async function mutate(
-	owner: Owner,
+	owner: CalendarOwner,
 	google: Google,
 	allowed: CalendarInfo[],
 	command: WriteCommand,
 ) {
 	const { calendar } = command;
+	const calendarName = allowed.find((item) => item.id === calendar)?.summary;
+	const receiptFor = (event: CalendarEvent) => {
+		if (!event?.id || event.status === "cancelled") {
+			throw new CalendarError(
+				502,
+				"Google Calendar non ha restituito un evento salvato. Controlla il calendario prima di riprovare.",
+			);
+		}
+		return { saved: true as const, calendarName, eventUrl: event.htmlLink };
+	};
 	if (command.operation === "create") {
 		const id = createHash("sha256")
 			.update(JSON.stringify([owner.profile.id, command.requestId]))
@@ -266,58 +282,69 @@ async function mutate(
 					"La richiesta è già stata usata. Aggiorna il calendario prima di riprovare.",
 				);
 			}
-			return { saved: true };
+			return receiptFor(event);
 		};
 		const previous = await existing(google, path);
 		if (previous) return repeated(previous);
 		const result = await checked(owner, google, allowed, command);
 		if (!result.available) return { saved: false, ...result };
-		const { error: reserved } = await owner.client
-			.from("calendar_requests")
-			.upsert(
-				{
-					user_id: owner.profile.id,
-					request_id: command.requestId,
-					fingerprint,
-				},
-				{ onConflict: "user_id,request_id", ignoreDuplicates: true },
-			);
-		if (reserved)
-			throw new CalendarError(
-				503,
-				"Impossibile registrare la richiesta di salvataggio.",
-			);
-		const receipt = await owner.client
-			.from("calendar_requests")
-			.select("fingerprint")
-			.eq("user_id", owner.profile.id)
-			.eq("request_id", command.requestId)
-			.single<{ fingerprint: string }>();
-		if (!receipt.data)
-			throw new CalendarError(
-				503,
-				"Impossibile verificare la richiesta di salvataggio.",
-			);
-		if (receipt.data.fingerprint !== fingerprint)
-			throw new CalendarError(
-				409,
-				"La richiesta è già stata usata con dati diversi. Apri un nuovo appuntamento.",
-			);
+		if (owner.client) {
+			const { error: reserved } = await owner.client
+				.from("calendar_requests")
+				.upsert(
+					{
+						user_id: owner.profile.id,
+						request_id: command.requestId,
+						fingerprint,
+					},
+					{ onConflict: "user_id,request_id", ignoreDuplicates: true },
+				);
+			if (reserved)
+				throw new CalendarError(
+					503,
+					"Impossibile registrare la richiesta di salvataggio.",
+				);
+			const receipt = await owner.client
+				.from("calendar_requests")
+				.select("fingerprint")
+				.eq("user_id", owner.profile.id)
+				.eq("request_id", command.requestId)
+				.single<{ fingerprint: string }>();
+			if (!receipt.data)
+				throw new CalendarError(
+					503,
+					"Impossibile verificare la richiesta di salvataggio.",
+				);
+			if (receipt.data.fingerprint !== fingerprint)
+				throw new CalendarError(
+					409,
+					"La richiesta è già stata usata con dati diversi. Apri un nuovo appuntamento.",
+				);
+		}
 		try {
-			await google(eventPath(calendar) + writeParams, {
-				method: "POST",
-				body: JSON.stringify({
-					...body(command.draft),
-					id,
-					extendedProperties: { private: { agendaRequest: fingerprint } },
-				}),
-			});
+			const created = await google<CalendarEvent>(
+				eventPath(calendar) + writeParams,
+				{
+					method: "POST",
+					body: JSON.stringify({
+						...body(command.draft),
+						id,
+						extendedProperties: { private: { agendaRequest: fingerprint } },
+					}),
+				},
+			);
+			if (created?.id !== id) {
+				throw new CalendarError(
+					502,
+					"Google Calendar non ha confermato l’identificativo dell’appuntamento. Controlla il calendario prima di riprovare.",
+				);
+			}
+			return receiptFor(created);
 		} catch (error) {
 			if (error instanceof CalendarError && error.status === 409)
 				return repeated(await existing(google, path));
 			throw error;
 		}
-		return { saved: true };
 	}
 	const path = eventPath(calendar, command.event);
 	const current = await google<CalendarEvent>(path + eventParams);
@@ -339,12 +366,12 @@ async function mutate(
 		);
 	const result = await checked(owner, google, allowed, command, command);
 	if (!result.available) return { saved: false, ...result };
-	await google(path + writeParams, {
+	const updated = await google<CalendarEvent>(path + writeParams, {
 		method: "PATCH",
 		headers,
 		body: JSON.stringify(body(command.draft)),
 	});
-	return { saved: true };
+	return receiptFor(updated);
 }
 
 const queues = new Map<string, Promise<void>>();

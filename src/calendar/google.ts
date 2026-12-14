@@ -67,6 +67,13 @@ type TokenResponse = {
 };
 type Tokens = { access: string; refresh: string; expires: number };
 export type Owner = { client: SupabaseClient; profile: { id: string } };
+export type CalendarOwner =
+	| Owner
+	| {
+			client: null;
+			profile: { id: string };
+			direct: { access: string; expires: number };
+	  };
 type Connection = { credentials: string; revision: string };
 
 export async function exchange(
@@ -219,8 +226,9 @@ async function accessToken(owner: Owner, rejected?: string): Promise<string> {
 	throw unavailable();
 }
 
-export async function googleCalendar(owner: Owner) {
-	let token = await accessToken(owner);
+export async function googleCalendar(owner: CalendarOwner) {
+	if (!owner.client && owner.direct.expires <= Date.now()) throw disconnected();
+	let token = owner.client ? await accessToken(owner) : owner.direct.access;
 	return async <T>(path: string, init: RequestInit = {}): Promise<T> => {
 		const call = () => {
 			const headers = new Headers(init.headers);
@@ -232,7 +240,7 @@ export async function googleCalendar(owner: Owner) {
 			});
 		};
 		let result = await call();
-		if (result.status === 401) {
+		if (result.status === 401 && owner.client) {
 			token = await accessToken(owner, token);
 			result = await call();
 		}

@@ -34,6 +34,10 @@ export default async function PrivateLayout({
 						<Icon name="calendar" />
 						Calendario
 					</Link>
+					<Link href="/agenda/assistente">
+						<Icon name="mic" />
+						Assistente
+					</Link>
 					<Link href="/agenda/impostazioni">
 						<Icon name="settings" />
 						Impostazioni

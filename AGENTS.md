@@ -45,4 +45,11 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 ## Google Calendar
 
 - Le operazioni Calendar passano dal server, verificano il profilo attivo e usano l’autorizzazione Google dello stesso utente. Cifra i token lato server e applica RLS alle connessioni e alle richieste. Non persistere gli appuntamenti nell’app.
-- Le scritture richiedono conferma esplicita e le operazioni dell’app non inviano inviti. Mantieni i controlli di disponibilità nel backend e usa Europe/Rome come fuso dell’agenda. La procedura tecnica è in `docs/fase-4.md`.
+- Nella modalità diretta, creazione e spostamento completi sono autorizzati dal comando dell’utente. Le cancellazioni richiedono sempre conferma esplicita. Nella modalità Supabase, le scritture mantengono la conferma. Le operazioni dell’app non inviano inviti. Mantieni i controlli di disponibilità nel backend e usa Europe/Rome come fuso dell’agenda. La procedura tecnica è in `docs/fase-4.md`.
+
+## Assistente
+
+- Il modello interpreta la richiesta. Le verifiche e le scritture passano dall’API Calendar esistente. In modalità diretta, creazione e spostamento usano il comando completo come autorizzazione. Le cancellazioni usano una proposta legata all’utente e una conferma esplicita.
+- Applica il limite audio e riserva quota e budget prima di chiamare OpenAI. Conserva nel database solo i dati di consumo. Audio, trascrizioni e proposte rimangono in memoria. Il flusso di configurazione è in `docs/fase-5.md`.
+
+- La modalità `AGENDA_MODE=direct` usa una sessione Google cifrata e temporanea. Configura gli indirizzi autorizzati solo nelle variabili private del server. Mantieni la compatibilità con la modalità Supabase. La procedura è in `docs/modalita-diretta.md`.

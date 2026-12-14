@@ -63,6 +63,7 @@ test("il service worker salva solo il documento pubblico offline", async () => {
 	}
 	assert.equal(await offlineNavigation("/demo/calendario"), offline);
 	assert.equal(offlineNavigation("/agenda/impostazioni"), undefined);
+	assert.equal(offlineNavigation("/agenda-diretta"), undefined);
 	assert.equal(offlineNavigation("/accedi"), undefined);
 	assert.equal(offlineNavigation("/api/google/calendar/callback"), undefined);
 	assert.equal(offlineNavigation("/auth/callback"), undefined);

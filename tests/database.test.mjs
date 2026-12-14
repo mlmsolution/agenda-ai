@@ -14,6 +14,7 @@ test("migrazione PostgreSQL e autorizzazioni della beta", async (suite) => {
     create role anon;
     create role authenticated;
     create role supabase_auth_admin;
+    create role service_role;
     create schema auth;
     create table auth.users (
       id uuid primary key,
@@ -367,6 +368,79 @@ test("migrazione PostgreSQL e autorizzazioni della beta", async (suite) => {
 				},
 				"anon",
 			);
+		},
+	);
+	await suite.test(
+		"conta una volta audio e testo e blocca richieste duplicate, quota e budget",
+		async () => {
+			await db.exec(
+				await readFile(
+					new URL(
+						"../supabase/migrations/20261111000200_assistant_usage.sql",
+						import.meta.url,
+					),
+					"utf8",
+				),
+			);
+			const command = "00000000-0000-4000-8000-000000000120";
+			const next = "00000000-0000-4000-8000-000000000121";
+			await db.query(
+				"update public.quotas set monthly_commands=1 where user_id=$1",
+				[member],
+			);
+			const reserve = async (owner, id, kind, cost) =>
+				(
+					await db.query(
+						"select public.agenda_assistant_reserve($1,$2,$3,$4,5000) as result",
+						[owner, id, kind, cost],
+					)
+				).rows[0].result;
+			await db.exec("set role service_role");
+			try {
+				assert.equal(await reserve(member, command, "audio", 4500), "ok");
+				assert.equal(
+					await reserve(member, command, "audio", 4500),
+					"duplicate",
+				);
+				assert.equal(await reserve(member, command, "intent", 900), "budget");
+				await db.query(
+					"select public.agenda_assistant_settle($1,$2,'audio',100)",
+					[member, command],
+				);
+				assert.equal(await reserve(member, command, "intent", 900), "ok");
+				assert.equal(await reserve(member, next, "intent", 900), "quota");
+				assert.equal(await reserve(admin, next, "audio", 4500), "budget");
+				assert.equal(await reserve(member, next, "confirm", 0), "ok");
+				assert.equal(await reserve(member, next, "confirm", 0), "duplicate");
+			} finally {
+				await db.exec("reset role");
+			}
+			await asUser(member, async () => {
+				const result = (
+					await db.query(
+						"select commands::int, estimated_micro_usd::int, monthly_limit from public.agenda_assistant_usage()",
+					)
+				).rows[0];
+				assert.deepEqual(result, {
+					commands: 1,
+					estimated_micro_usd: 1000,
+					monthly_limit: 1,
+				});
+				await assert.rejects(
+					() => reserve(member, next, "intent", 1),
+					/permission denied/i,
+				);
+			});
+			await asUser(admin, async () => {
+				assert.equal(
+					(
+						await db.query(
+							"select commands::int from public.agenda_assistant_usage()",
+						)
+					).rows[0].commands,
+					0,
+				);
+			});
 		},
 	);
 });

@@ -75,7 +75,7 @@ export async function updateUser(
 		!/^[0-9a-f-]{36}$/i.test(id) ||
 		!Number.isInteger(quota) ||
 		quota < 0 ||
-		quota > 1000
+		quota > 100
 	)
 		return { message: "Quota non valida." };
 	const { data, error } = await client.rpc("agenda_admin_update_user", {

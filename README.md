@@ -24,6 +24,10 @@ Apri [l’accesso alla beta](http://localhost:3000/accedi) con un account Google
 
 Il calendario di esempio è ancorato al 10 novembre 2026. Nella demo, profili, appuntamenti, comandi e inviti si azzerano ricaricando la scheda. Nella beta, Supabase conserva profilo, preferenze e quota personale. Google Calendar si collega dalle impostazioni con un consenso separato. La [guida della Fase 4](docs/fase-4.md) descrive la configurazione e l’API degli appuntamenti.
 
+L’assistente privato registra o riceve richieste scritte in italiano. La [guida della Fase 5](docs/fase-5.md) descrive configurazione, costi e collaudo.
+
+La [modalità diretta](docs/modalita-diretta.md) usa Google Calendar senza Supabase e OpenAI.
+
 ## Verifiche
 
 ```powershell

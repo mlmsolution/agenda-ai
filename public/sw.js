@@ -42,7 +42,7 @@ self.addEventListener("fetch", (event) => {
 	)
 		return;
 	if (
-		["/api", "/auth", "/agenda", "/accedi"].some(
+		["/api", "/auth", "/agenda", "/agenda-diretta", "/accedi"].some(
 			(prefix) =>
 				url.pathname === prefix || url.pathname.startsWith(`${prefix}/`),
 		)

@@ -3,6 +3,8 @@ import { cookies } from "next/headers";
 import { appOrigin } from "@/auth/client";
 import { forbiddenOrigin, privateRedirect, validOrigin } from "@/auth/http";
 import { account } from "@/auth/server";
+import { directMode } from "@/auth/mode";
+import { finishDirect } from "@/auth/direct-oauth";
 import { seal, unseal } from "@/calendar/crypto";
 import {
 	disconnect,
@@ -91,6 +93,7 @@ export async function POST(request: Request, { params }: Context) {
 export async function GET(request: Request, { params }: Context) {
 	if ((await params).azione !== "callback")
 		return new Response(null, { status: 404 });
+	if (directMode()) return finishDirect(request);
 	const jar = await cookies();
 	const saved = jar.get(oauthCookie)?.value;
 	jar.set(oauthCookie, "", { ...options(), maxAge: 0 });

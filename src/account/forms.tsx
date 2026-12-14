@@ -159,9 +159,9 @@ export function MemberForm({ member }: { member: Member }) {
 						name="monthly_commands"
 						type="number"
 						min="0"
-						max="1000"
+						max="100"
 						required
-						defaultValue={member.monthly_commands ?? 100}
+						defaultValue={Math.min(member.monthly_commands ?? 100, 100)}
 					/>
 				</label>
 				<label className="check-row">

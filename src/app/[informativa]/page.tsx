@@ -53,8 +53,14 @@ export default async function InformationPage({
 						<p>
 							Per richiedere la cancellazione del profilo e dei dati
 							applicativi, contatta il gestore attraverso il canale con cui hai
-							ricevuto l’invito. L’assistente OpenAI appartiene alle prossime
-							fasi della beta.
+							ricevuto l’invito.
+						</p>
+						<p>
+							Quando l’assistente è attivo, OpenAI elabora l’audio che scegli di
+							trascrivere e il testo che invii come richiesta. Agenda AI non
+							salva audio o trascrizioni nel proprio database. Registra il
+							numero di comandi e il costo stimato. La lettura vocale usa, se
+							disponibile, una voce italiana locale del dispositivo.
 						</p>
 					</>
 				) : (

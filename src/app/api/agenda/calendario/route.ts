@@ -1,5 +1,7 @@
 import { forbiddenOrigin, validOrigin } from "@/auth/http";
 import { account } from "@/auth/server";
+import { directAccount } from "@/auth/direct";
+import { directMode } from "@/auth/mode";
 import { parseCommand } from "@/calendar/contracts";
 import {
 	CalendarError,
@@ -27,11 +29,11 @@ function failure(error: unknown) {
 }
 
 export async function GET() {
-	const owner = await account();
+	const owner = directMode() ? await directAccount() : await account();
 	if (!owner)
 		return respond({ error: "Accedi per consultare il calendario." }, 401);
 	try {
-		if (!(await readConnection(owner)))
+		if (owner.client && !(await readConnection(owner)))
 			return respond({ connected: false, calendars: [] });
 		return respond({
 			connected: true,
@@ -44,7 +46,7 @@ export async function GET() {
 
 export async function POST(request: Request) {
 	if (!validOrigin(request)) return forbiddenOrigin();
-	const owner = await account();
+	const owner = directMode() ? await directAccount() : await account();
 	if (!owner)
 		return respond({ error: "Accedi per consultare il calendario." }, 401);
 	try {

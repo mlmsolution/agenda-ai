@@ -6,7 +6,7 @@ const nextConfig: NextConfig = {
 		incomingRequests: {
 			ignore: [
 				/^\/auth(?:\/|$)/,
-				/^\/api\/(?:google\/calendar|agenda\/calendario)/,
+				/^\/api\/(?:google\/calendar|agenda\/(?:calendario|assistente))/,
 			],
 		},
 	},
@@ -14,10 +14,12 @@ const nextConfig: NextConfig = {
 		return [
 			...[
 				"/agenda/:path*",
+				"/agenda-diretta",
 				"/auth/:path*",
 				"/accedi",
 				"/api/google/calendar/:path*",
 				"/api/agenda/calendario",
+				"/api/agenda/assistente",
 			].map((source) => ({
 				source,
 				headers: [

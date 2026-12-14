@@ -6,9 +6,9 @@
     "dev": "next dev --hostname 127.0.0.1",
     "build": "next build",
     "start": "next start --hostname 127.0.0.1",
-    "lint": "biome lint src tests next.config.ts public/sw.js",
+    "lint": "biome lint src tests next.config.ts public/sw.js public/agenda-voice-worklet.js",
     "typecheck": "next typegen && tsc --noEmit",
-    "test": "node --test tests/demo.test.mjs tests/home.test.mjs tests/pwa.test.mjs tests/auth.test.mjs tests/database.test.mjs tests/calendar.test.mjs"
+    "test": "node --test tests/demo.test.mjs tests/home.test.mjs tests/pwa.test.mjs tests/auth.test.mjs tests/database.test.mjs tests/calendar.test.mjs tests/assistant.test.mjs"
   },
   "dependencies": {
     "@js-temporal/polyfill": "^0.5.1",

@@ -1,8 +1,14 @@
 import { type NextRequest, NextResponse } from "next/server";
+import { directMode } from "@/auth/mode";
 import { createAgendaClient } from "@/auth/client";
 
 export async function proxy(request: NextRequest) {
-	let response = NextResponse.next({ request });
+	if (directMode()) {
+const response = NextResponse.next();
+response.headers.set("Cache-Control","private, no-store");
+return response;
+}
+let response = NextResponse.next({ request });
 	const client = createAgendaClient({
 		getAll: () => request.cookies.getAll(),
 		setAll: (updates, headers) => {

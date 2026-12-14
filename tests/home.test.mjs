@@ -20,6 +20,7 @@ test("la build serve le schermate italiane, il manifest e la pagina 404", async 
 			env: {
 				...process.env,
 				APP_URL: "http://localhost:3000",
+				AGENDA_MODE: "supabase",
 				SUPABASE_URL: "",
 				SUPABASE_PUBLISHABLE_KEY: "",
 			},
@@ -95,6 +96,7 @@ test("la build serve le schermate italiane, il manifest e la pagina 404", async 
 	for (const route of [
 		"/agenda",
 		"/agenda/impostazioni",
+		"/agenda/assistente",
 		"/agenda/amministrazione",
 	]) {
 		const response = await fetch(new URL(route, url), { redirect: "manual" });
@@ -105,6 +107,18 @@ test("la build serve le schermate italiane, il manifest e la pagina 404", async 
 		);
 		assert.match(response.headers.get("cache-control"), /no-store/);
 	}
+	const unauthenticatedAssistant = await fetch(
+		new URL("/api/agenda/assistente", url),
+		{
+			method: "POST",
+			headers: { Origin: "http://localhost:3000" },
+		},
+	);
+	assert.equal(unauthenticatedAssistant.status, 401);
+	assert.match(
+		unauthenticatedAssistant.headers.get("cache-control"),
+		/no-store/,
+	);
 	for (const route of ["/auth/google", "/auth/logout"]) {
 		const denied = await fetch(new URL(route, url), {
 			method: "POST",

@@ -15,6 +15,7 @@ export type EventPoint = {
 };
 export type CalendarEvent = {
 	id: string;
+	htmlLink?: string;
 	summary?: string;
 	start: EventPoint;
 	end: EventPoint;
