@@ -4,7 +4,7 @@
 
 | Servizio | Configurazione prevista |
 | --- | --- |
-| GitHub | Accedere nel browser o con GitHub CLI. Creare il repository privato `agenda-ai`. Il branch locale iniziale è `main`. Creare `develop` dopo il primo commit autorizzato |
+| GitHub | Repository pubblico autorizzato `mlmsolution/agenda-ai`. La DEMO usa `develop`; `main` rimane riservato alle versioni stabili |
 | Supabase | Creare un progetto Free dedicato alla DEMO, applicare le migrazioni e configurare Google come provider, il hook per gli inviti e gli URL consentiti |
 | Google Cloud | Creare un progetto dedicato, abilitare Google Calendar API, impostare Google Auth Platform su External/Testing e aggiungere i due utenti di test. Configurare un client web per Supabase Auth e uno separato per l'accesso Calendar |
 | OpenAI API | Usare un progetto dedicato con chiave server a permessi minimi e verificare l'accesso ai due modelli, il piano API e le modalità di fatturazione |

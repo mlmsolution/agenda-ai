@@ -45,3 +45,6 @@ next-env.d.ts
 /.open-next/
 /.vinext/
 /supabase/.temp/
+.dev.vars*
+.cloudflare-hold-*
+/cloudflare-env.d.ts

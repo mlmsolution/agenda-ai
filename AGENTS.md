@@ -53,3 +53,8 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 - Applica il limite audio e riserva quota e budget prima di chiamare OpenAI. Conserva nel database solo i dati di consumo. Audio, trascrizioni e proposte rimangono in memoria. Il flusso di configurazione è in `docs/fase-5.md`.
 
 - La modalità `AGENDA_MODE=direct` usa una sessione Google cifrata e temporanea. Configura gli indirizzi autorizzati solo nelle variabili private del server. Mantieni la compatibilità con la modalità Supabase. La procedura è in `docs/modalita-diretta.md`.
+
+## Build DEMO Cloudflare
+
+- Usa `pnpm run build:cloudflare`: lo script esclude temporaneamente i file `.env` dalla build OpenNext e li ripristina. Non costruire direttamente con OpenNext quando sono presenti segreti locali. Non avviare l'app locale durante questa build. Configura i segreti separatamente nel Worker. Dettagli in `docs/cloudflare-demo.md`.
+- Su Windows il bundle OpenNext usa `nodeLinker: hoisted`. `pnpm run check:cloudflare` misura il bundle senza pubblicarlo. Il Worker DEMO è `agenda-ai-demo`, con OpenAI disattivato e log Workers disabilitati.
