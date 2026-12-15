@@ -3,6 +3,34 @@
 Il repository pubblico è https://github.com/mlmsolution/agenda-ai, branch `develop`.
 Il Worker dedicato è denominato `agenda-ai-demo`. Non è un rilascio di produzione.
 
+## Stato della pubblicazione DEMO
+
+Pubblicata il 15 dicembre 2026 su https://agenda-ai-demo.sbuso88-286.workers.dev.
+Il caricamento è stato eseguito manualmente con Wrangler, senza collegare Workers
+Builds o abilitare deploy automatici. La landing è stata verificata nel browser.
+I cinque parametri runtime necessari sono configurati come secret Workers;
+nessuna chiave Supabase o OpenAI è stata trasferita. La chiave di sessione della
+DEMO è distinta dalla chiave locale.
+
+Il callback HTTPS è configurato nel client Calendar:
+`https://agenda-ai-demo.sbuso88-286.workers.dev/api/google/calendar/callback`.
+Il redirect locale resta presente. Dopo l'attivazione MFA da parte del titolare,
+sono stati verificati nel browser il login Google reale, il caricamento dei
+calendari autorizzati e una consultazione di Agenda AI Test senza scritture.
+L'app ha risposto che il periodo richiesto non conteneva appuntamenti. Non è
+stato collaudato un secondo account. La voce sullo smartphone non è verificata;
+il browser integrato non dispone di una voce italiana locale. Nessuna chiamata
+OpenAI. I test HTTP tramite Node.js confermano il redirect a Google e il cookie
+OAuth Secure e HttpOnly. La verifica Python precedente si era fermata sulla
+validazione TLS del relativo ambiente; non è stata disabilitata la verifica.
+
+Il collaudo ha rilevato due differenze del runtime Workers: `cipher.update`
+richiede l'encoding `utf8` per il testo e `fetch` con `redirect: "error"` richiede
+il flag `fetch_redirect_error`. Entrambe sono corrette senza ridurre la sicurezza.
+Una prova locale su workerd con dati fittizi ha verificato cifratura/decifratura,
+hash SHA-256 uguale a Node.js e raggiungibilità del token endpoint Google con un
+client fittizio (rifiutato correttamente). Lint, tipi, build e 26 test superati.
+
 ## Build e sicurezza
 
 Installare con `pnpm install --frozen-lockfile`. Eseguire `pnpm run build:cloudflare`

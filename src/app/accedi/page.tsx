@@ -10,6 +10,12 @@ export const metadata: Metadata = {
 };
 
 const notices: Record<string, string> = {
+	autorizzazione:
+		"Google non ha completato lo scambio dell’autorizzazione. Riprova l’accesso.",
+	identita:
+		"Non è stato possibile verificare l’identità Google. Riprova l’accesso.",
+	sessione:
+		"Non è stato possibile preparare la sessione sicura. Riprova tra poco.",
 	configurazione:
 		"L’accesso Google sarà disponibile dopo la configurazione dei servizi della beta.",
 	negato:

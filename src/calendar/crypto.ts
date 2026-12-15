@@ -6,7 +6,7 @@ export function seal<T>(data: T, key: Buffer, context: string) {
 	cipher.setAAD(Buffer.from(context));
 	return Buffer.concat([
 		iv,
-		cipher.update(JSON.stringify(data)),
+		cipher.update(JSON.stringify(data), "utf8"),
 		cipher.final(),
 		cipher.getAuthTag(),
 	]).toString("base64url");

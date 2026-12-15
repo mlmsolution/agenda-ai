@@ -10,8 +10,10 @@ const flowCookie = "agenda-direct-oauth";
 type Flow = { state: string; verifier: string; expires: number };
 
 export async function beginDirect() {
+	let stage = "configurazione";
 	try {
 		const { clientId, key, redirect } = googleConfig();
+		stage = "sessione";
 		const flow: Flow = {
 			state: randomBytes(32).toString("base64url"),
 			verifier: randomBytes(48).toString("base64url"),
@@ -44,7 +46,7 @@ export async function beginDirect() {
 			},
 		});
 	} catch {
-		return privateRedirect("/accedi?stato=configurazione");
+		return privateRedirect(`/accedi?stato=${stage}`);
 	}
 }
 
@@ -52,15 +54,17 @@ export async function finishDirect(request: Request) {
 	const jar = await cookies();
 	const saved = jar.get(flowCookie)?.value;
 	jar.set(flowCookie, "", { ...cookieOptions(), maxAge: 0 });
+	let stage = "sessione";
 	try {
 		const query = new URL(request.url).searchParams;
 		const code = query.get("code");
 		if (!saved || !code || query.has("error"))
-			return privateRedirect("/accedi?stato=accesso");
+			return privateRedirect("/accedi?stato=sessione");
 		const { key, redirect } = googleConfig();
 		const flow = unseal<Flow>(saved, key, flowCookie);
 		if (flow.expires <= Date.now() || flow.state !== query.get("state"))
-			return privateRedirect("/accedi?stato=accesso");
+			return privateRedirect("/accedi?stato=sessione");
+		stage = "autorizzazione";
 		const token = await exchange({
 			grant_type: "authorization_code",
 			code,
@@ -70,11 +74,12 @@ export async function finishDirect(request: Request) {
 		const granted = new Set(token.scope?.split(" "));
 		if (!scopes.slice(1).every((scope) => granted.has(scope)))
 			return privateRedirect("/accedi?stato=negato");
+		stage = "identita";
 		const response = await googleFetch(
 			"https://openidconnect.googleapis.com/v1/userinfo",
 			{ headers: { Authorization: `Bearer ${token.access_token}` } },
 		);
-		if (!response.ok) return privateRedirect("/accedi?stato=accesso");
+		if (!response.ok) return privateRedirect("/accedi?stato=identita");
 		const identity = await response.json();
 		if (
 			typeof identity.sub !== "string" ||
@@ -83,6 +88,7 @@ export async function finishDirect(request: Request) {
 			!directAllowed(identity.email)
 		)
 			return privateRedirect("/accedi?stato=negato");
+		stage = "sessione";
 		await saveDirect({
 			id: identity.sub,
 			email: identity.email,
@@ -91,6 +97,6 @@ export async function finishDirect(request: Request) {
 		});
 		return privateRedirect("/agenda-diretta");
 	} catch {
-		return privateRedirect("/accedi?stato=accesso");
+		return privateRedirect(`/accedi?stato=${stage}`);
 	}
 }

@@ -58,3 +58,4 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 
 - Usa `pnpm run build:cloudflare`: lo script esclude temporaneamente i file `.env` dalla build OpenNext e li ripristina. Non costruire direttamente con OpenNext quando sono presenti segreti locali. Non avviare l'app locale durante questa build. Configura i segreti separatamente nel Worker. Dettagli in `docs/cloudflare-demo.md`.
 - Su Windows il bundle OpenNext usa `nodeLinker: hoisted`. `pnpm run check:cloudflare` misura il bundle senza pubblicarlo. Il Worker DEMO è `agenda-ai-demo`, con OpenAI disattivato e log Workers disabilitati.
+- Per Workers usa `cipher.update(testo, "utf8")` nella cifratura AES-GCM e il flag `fetch_redirect_error` per mantenere `redirect: "error"` sulle chiamate Google. Queste differenze sono state verificate nel runtime e nel login HTTPS della DEMO.
